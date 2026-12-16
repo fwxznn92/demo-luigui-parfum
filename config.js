@@ -4,7 +4,7 @@ const CONFIG = {
   nombreTienda: "Luigui Parfum",
   subtitulo: "Perfumes sellados y decants · Tienda física en Isla de Yaquil · Entregas en Santa Cruz y envíos a todo Chile",
   // TODO: Reemplazar por el número de WhatsApp real del cliente en formato internacional, sin "+" ni espacios (Chile: 569XXXXXXXX)
-  telefonoWhatsapp: "56912345678",
+  telefonoWhatsapp: "56946279902",
   moneda: "CLP",
   mensajeSaludo: "Hola Luigui Parfum! Me gustaría hacer el siguiente pedido:",
   // URL pública en formato CSV del Google Sheet con el catálogo de productos
