@@ -1,7 +1,7 @@
 ﻿# Plan del Proyecto: Catálogo Web de Perfumería (Plantilla Reutilizable)
 
 ## Objetivo
-Construir un catálogo web mobile-first para una perfumería demo ("Aroma Austral") que permita buscar productos, filtrar por categoría, armar un carrito y enviar el pedido formateado directo a WhatsApp. Debe ser fácil de clonar para futuros clientes cambiando solo los archivos de datos.
+Construir un catálogo web mobile-first para la perfumería **Luigui Parfum** (adaptado desde la plantilla reutilizable) que permita buscar productos, filtrar por presentación (`Todos`, `Sellados`, `Decants`) y por categoría (`Todos`, `Hombre`, `Mujer`, `Unisex`, `Árabes`), armar un carrito y enviar el pedido formateado directo a WhatsApp. Debe mantenerse fácil de clonar para futuros clientes cambiando solo los archivos de datos.
 
 ## Stack Tecnológico
 - HTML5 semántico
@@ -10,11 +10,11 @@ Construir un catálogo web mobile-first para una perfumería demo ("Aroma Austra
 
 ## Arquitectura de Archivos (Separación de Datos y Vista)
 - `PLAN.md`: Documento de control y estado de fases.
-- `config.js`: Objeto de configuración única del negocio (`nombreTienda`, `telefonoWhatsapp`, `moneda`, `mensajeSaludo`, `googleSheetCsvUrl`).
+- `config.js`: Objeto de configuración única del negocio (`nombreTienda`, `subtitulo`, `telefonoWhatsapp`, `moneda`, `mensajeSaludo`, `googleSheetCsvUrl`).
 - `productos.js`: Base de datos local de respaldo en memoria (se usa automáticamente si falla la descarga del Google Sheet).
-- `index.html`: Estructura principal (header, buscador, botones de categoría, contenedor vacío de productos, botón flotante del carrito y panel lateral/modal del carrito).
+- `index.html`: Estructura principal (header, buscador, selector de presentación, botones de categoría, contenedor vacío de productos, botón flotante del carrito y panel lateral/modal del carrito).
 - `styles.css`: Estilos visuales elegantes (paleta crema/marfil, negro carbón y acentos dorados) adaptados primero a pantalla de celular.
-- `app.js`: Carga dinámica desde Google Sheets CSV (con respaldo local), renderizado, filtrado, selector en línea `+/-`, ofertas, estados de disponibilidad, gestión del carrito y generación del enlace `https://wa.me/`.
+- `app.js`: Carga dinámica desde Google Sheets CSV (con respaldo local), renderizado, filtro doble combinable (presentación + categoría + buscador), selector en línea `+/-`, ofertas, estados de disponibilidad, gestión del carrito y generación del enlace `https://wa.me/`.
 
 ## Reglas para los Agentes IA
 - Trabajar **una sola fase por vez**, sin adelantarse a las siguientes.
@@ -32,3 +32,9 @@ Construir un catálogo web mobile-first para una perfumería demo ("Aroma Austra
   - Parser CSV nativo compatible con campos entre comillas (comas en `notas`), saltos `\r\n`/`\n` y omisión de filas vacías, para las columnas `id, marca, nombre, formato, categoria, notas, precio, precio_oferta, estado, imagen_url`.
   - Uso de `formato` (ej. `Frasco 100ml`, `Decant 10ml`) en tarjetas, buscador (junto a `nombre`, `marca` y `notas`), carrito y mensaje de WhatsApp.
   - Lógica de ofertas (`precio_oferta` válido `> 0` y `< precio`: etiqueta "Oferta", precio normal tachado y precio rebajado aplicado al carrito y WhatsApp) y estados (`Disponible`, `Últimas unidades` con etiqueta de urgencia, y `Agotado` atenuado con botón deshabilitado). Sin backend ni descuento automático de stock.
+- [x] **Adaptación Luigui Parfum y Filtro Doble (Presentación + Categoría):**
+  - Identidad configurada para **Luigui Parfum** en `config.js`, `index.html` (`<title>Luigui Parfum — Catálogo</title>`) y saludo de WhatsApp (`"Hola Luigui Parfum!"`), con `subtitulo` describiendo perfumes sellados y decants, tienda física en Isla de Yaquil, entregas en Santa Cruz y envíos a todo Chile, `googleSheetCsvUrl` conectada al Sheet del cliente y `telefonoWhatsapp` comentado para reemplazo posterior.
+  - Selector de presentación arriba de los chips de categoría con 3 botones: `Todos` (activo por defecto), `Sellados` y `Decants`.
+  - Clasificación automática sin modificar el Sheet: si `producto.formato` incluye `"decant"` (insensible a mayúsculas/tildes) pertenece a `Decants`; en caso contrario, pertenece a `Sellados`.
+  - Filtrado combinable en tiempo real entre presentación, categoría (`Todos`, `Hombre`, `Mujer`, `Unisex`, `Árabes`) y buscador (ej. `Decants` + `Árabes`).
+  - Estado vacío claro ("No encontramos perfumes con esos filtros") con botón rápido `Limpiar filtros` que restablece presentación, categoría y búsqueda.

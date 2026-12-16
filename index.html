@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Aroma Austral | Perfumería</title>
+  <title>Luigui Parfum — Catálogo</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
   <!-- Encabezado -->
   <header class="header">
-    <h1 class="logo">Aroma Austral</h1>
-    <p class="lema">Perfumería fina</p>
+    <h1 class="logo" id="store-logo">Luigui Parfum</h1>
+    <p class="lema" id="store-subtitle">Perfumes sellados y decants · Tienda física en Isla de Yaquil · Entregas en Santa Cruz y envíos a todo Chile</p>
   </header>
 
   <main class="contenedor">
@@ -20,13 +20,20 @@
       <input type="search" id="buscador" placeholder="Buscar perfume, marca o notas..." aria-label="Buscar perfumes">
     </section>
 
+    <!-- Selector de presentación (Todos / Sellados / Decants) -->
+    <nav class="presentaciones" aria-label="Presentación">
+      <button type="button" class="presentacion-btn activo" data-presentacion="Todos" aria-pressed="true">Todos</button>
+      <button type="button" class="presentacion-btn" data-presentacion="Sellados" aria-pressed="false">Sellados</button>
+      <button type="button" class="presentacion-btn" data-presentacion="Decants" aria-pressed="false">Decants</button>
+    </nav>
+
     <!-- Botones de categoría -->
     <nav class="categorias" aria-label="Categorías">
-      <button class="categoria-btn activo" data-categoria="Todos">Todos</button>
-      <button class="categoria-btn" data-categoria="Hombre">Hombre</button>
-      <button class="categoria-btn" data-categoria="Mujer">Mujer</button>
-      <button class="categoria-btn" data-categoria="Unisex">Unisex</button>
-      <button class="categoria-btn" data-categoria="Árabes">Árabes</button>
+      <button type="button" class="categoria-btn activo" data-categoria="Todos" aria-pressed="true">Todos</button>
+      <button type="button" class="categoria-btn" data-categoria="Hombre" aria-pressed="false">Hombre</button>
+      <button type="button" class="categoria-btn" data-categoria="Mujer" aria-pressed="false">Mujer</button>
+      <button type="button" class="categoria-btn" data-categoria="Unisex" aria-pressed="false">Unisex</button>
+      <button type="button" class="categoria-btn" data-categoria="Árabes" aria-pressed="false">Árabes</button>
     </nav>
 
     <!-- Grilla de productos (vacía; se llenará con JS en la Fase 2) -->

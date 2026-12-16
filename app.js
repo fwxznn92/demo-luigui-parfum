@@ -4,7 +4,10 @@
 // ===== Referencias al DOM =====
 const grilla = document.getElementById("productos");
 const inputBuscador = document.getElementById("buscador");
+const botonesPresentacion = document.querySelectorAll(".presentacion-btn");
 const botonesCategoria = document.querySelectorAll(".categoria-btn");
+const logoTienda = document.getElementById("store-logo");
+const subtituloTienda = document.getElementById("store-subtitle");
 
 const btnCarrito = document.getElementById("btn-carrito");
 const btnCerrarCarrito = document.getElementById("cerrar-carrito");
@@ -17,6 +20,7 @@ const btnConfirmar = document.getElementById("btn-confirmar");
 
 // ===== Estado de la aplicación =====
 let catalogo = []; // se llena al iniciar desde Google Sheets o con productos.js como respaldo
+let presentacionActiva = "Todos";
 let categoriaActiva = "Todos";
 let textoBusqueda = "";
 // Carrito en memoria: cada ítem tiene { id, cantidad } (se reinicia al recargar)
@@ -221,18 +225,48 @@ async function cargarCatalogo() {
 // Catálogo, filtros y tarjetas
 // =====================================================================
 
-// Devuelve los productos que cumplen categoría Y texto de búsqueda a la vez
+// Clasifica un producto según su formato sin modificar el Sheet:
+// si incluye "decant" (sin importar mayúsculas) es "Decants"; en caso contrario, "Sellados".
+function obtenerPresentacion(p) {
+  return normalizar(p.formato).includes("decant") ? "Decants" : "Sellados";
+}
+
+// Devuelve los productos que cumplen presentación, categoría Y texto de búsqueda a la vez
 function obtenerProductosFiltrados() {
   const busqueda = normalizar(textoBusqueda.trim());
   const categoriaNormalizada = normalizar(categoriaActiva);
 
   return catalogo.filter((p) => {
+    const coincidePresentacion =
+      presentacionActiva === "Todos" || obtenerPresentacion(p) === presentacionActiva;
     const coincideCategoria =
       categoriaActiva === "Todos" || normalizar(p.categoria) === categoriaNormalizada;
     const textoProducto = normalizar(`${p.nombre} ${p.marca} ${p.notas} ${p.formato}`);
     const coincideBusqueda = textoProducto.includes(busqueda);
-    return coincideCategoria && coincideBusqueda;
+    return coincidePresentacion && coincideCategoria && coincideBusqueda;
   });
+}
+
+// Restablece presentación, categoría y texto de búsqueda a sus valores por defecto
+function limpiarFiltros() {
+  presentacionActiva = "Todos";
+  categoriaActiva = "Todos";
+  textoBusqueda = "";
+  inputBuscador.value = "";
+
+  botonesPresentacion.forEach((b) => {
+    const activo = b.dataset.presentacion === "Todos";
+    b.classList.toggle("activo", activo);
+    b.setAttribute("aria-pressed", String(activo));
+  });
+
+  botonesCategoria.forEach((b) => {
+    const activo = b.dataset.categoria === "Todos";
+    b.classList.toggle("activo", activo);
+    b.setAttribute("aria-pressed", String(activo));
+  });
+
+  renderizarProductos();
 }
 
 // Busca un producto en el catálogo activo por su id
@@ -325,10 +359,11 @@ function renderizarProductos() {
 
   if (productos.length === 0) {
     grilla.innerHTML = `
-      <p class="sin-resultados">
-        No encontramos perfumes con esa búsqueda 🌸<br>
-        Prueba con otra palabra o cambia de categoría.
-      </p>`;
+      <div class="sin-resultados">
+        <p class="sin-resultados-titulo">No encontramos perfumes con esos filtros</p>
+        <p class="sin-resultados-sub">Prueba con otra combinación de presentación, categoría o búsqueda.</p>
+        <button type="button" class="btn-limpiar-filtros" data-accion="limpiar-filtros">Limpiar filtros</button>
+      </div>`;
     return;
   }
 
@@ -472,21 +507,46 @@ inputBuscador.addEventListener("input", (e) => {
   renderizarProductos();
 });
 
-// Botones de categoría
-botonesCategoria.forEach((boton) => {
+// Botones de presentación (Todos / Sellados / Decants)
+botonesPresentacion.forEach((boton) => {
   boton.addEventListener("click", () => {
-    categoriaActiva = boton.dataset.categoria;
-    botonesCategoria.forEach((b) => b.classList.toggle("activo", b === boton));
+    presentacionActiva = boton.dataset.presentacion;
+    botonesPresentacion.forEach((b) => {
+      const activo = b === boton;
+      b.classList.toggle("activo", activo);
+      b.setAttribute("aria-pressed", String(activo));
+    });
     renderizarProductos();
   });
 });
 
-// Controles de las tarjetas: agregar, sumar (+) y restar (-) en línea
+// Botones de categoría
+botonesCategoria.forEach((boton) => {
+  boton.addEventListener("click", () => {
+    categoriaActiva = boton.dataset.categoria;
+    botonesCategoria.forEach((b) => {
+      const activo = b === boton;
+      b.classList.toggle("activo", activo);
+      b.setAttribute("aria-pressed", String(activo));
+    });
+    renderizarProductos();
+  });
+});
+
+// Controles de las tarjetas: agregar, sumar (+), restar (-) y botón limpiar filtros
 grilla.addEventListener("click", (e) => {
   const boton = e.target.closest("button[data-accion]");
   if (!boton || boton.disabled) return;
-  const id = boton.closest(".tarjeta").dataset.id;
   const accion = boton.dataset.accion;
+
+  if (accion === "limpiar-filtros") {
+    limpiarFiltros();
+    return;
+  }
+
+  const tarjeta = boton.closest(".tarjeta");
+  if (!tarjeta) return;
+  const id = tarjeta.dataset.id;
 
   if (accion === "agregar") agregarAlCarrito(id);
   else if (accion === "sumar") cambiarCantidad(id, 1);
@@ -513,9 +573,12 @@ overlay.addEventListener("click", () => mostrarPanel(false));
 btnConfirmar.addEventListener("click", () => {
   if (carrito.length === 0) return;
   const texto = encodeURIComponent(construirMensajeWhatsapp());
-  const url = `https://wa.me/${CONFIG.telefonoWhatsapp}?text=${texto}`;
+  const telefono = CONFIG.telefonoWhatsapp || "";
+  const url = `https://wa.me/${telefono}?text=${texto}`;
   window.open(url, "_blank", "noopener");
 });
 
 // ===== Inicio =====
+if (logoTienda && CONFIG.nombreTienda) logoTienda.textContent = CONFIG.nombreTienda;
+if (subtituloTienda && CONFIG.subtitulo) subtituloTienda.textContent = CONFIG.subtitulo;
 cargarCatalogo();

@@ -39,7 +39,8 @@ body {
   color: var(--dorado);
   font-style: italic;
   font-size: 0.9rem;
-  margin-top: 2px;
+  max-width: 680px;
+  margin: 6px auto 0;
 }
 
 .contenedor { padding: 16px; max-width: 1100px; margin: 0 auto; }
@@ -58,12 +59,44 @@ body {
 }
 .buscador input:focus { border-color: var(--dorado); }
 
+/* ===== Selector de presentación (Todos / Sellados / Decants) ===== */
+.presentaciones {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  max-width: 420px;
+  margin-top: 14px;
+  padding: 4px;
+  background: var(--marfil);
+  border: 1px solid var(--dorado-claro);
+  border-radius: 26px;
+}
+.presentacion-btn {
+  padding: 9px 12px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  letter-spacing: 0.4px;
+  color: var(--carbon);
+  background: transparent;
+  border: none;
+  border-radius: 22px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.presentacion-btn:hover:not(.activo) {
+  color: var(--dorado);
+}
+.presentacion-btn.activo {
+  background: var(--carbon);
+  color: var(--dorado-claro);
+}
+
 /* ===== Categorías ===== */
 .categorias {
   display: flex;
   gap: 8px;
   overflow-x: auto;
-  padding: 14px 0;
+  padding: 12px 0 14px;
 }
 .categoria-btn {
   flex: 0 0 auto;
@@ -75,6 +108,7 @@ body {
   border: 1px solid var(--dorado);
   border-radius: 20px;
   cursor: pointer;
+  transition: background 0.2s, color 0.2s;
 }
 .categoria-btn.activo {
   background: var(--dorado);
@@ -96,6 +130,36 @@ body {
   text-align: center;
   color: var(--gris);
   padding: 40px 16px;
+}
+.sin-resultados {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.sin-resultados-titulo {
+  color: var(--carbon);
+  font-size: 1.05rem;
+}
+.sin-resultados-sub {
+  font-size: 0.9rem;
+  color: var(--gris);
+}
+.btn-limpiar-filtros {
+  margin-top: 6px;
+  padding: 10px 22px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  background: var(--carbon);
+  color: var(--dorado-claro);
+  border: 1px solid var(--dorado);
+  border-radius: 22px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.btn-limpiar-filtros:hover {
+  background: var(--dorado);
+  color: var(--marfil);
 }
 .cargando {
   font-style: italic;
